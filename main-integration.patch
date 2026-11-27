@@ -1,0 +1,73 @@
+--- a/main.py
++++ b/main.py
+@@
+ import logging
++import json
+ import sqlite3
+@@
+-from aiogram.types import ReplyKeyboardMarkup, KeyboardButton, InlineKeyboardMarkup, InlineKeyboardButton
++from aiogram.types import ReplyKeyboardMarkup, KeyboardButton, InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
+@@
+ API_URL = f"{BASE_URL}/products"
++WEBAPP_URL = "https://uzautotrailer.uz/uatbot/"
+@@
+     'uz': {
+         'main_menu': "Asosiy menyu",
++        'open_app': "🛍 Katalog ilovasi",
+@@
+-        'order_success': "Rahmat! Arizangiz qabul qilindi, mutaxassislarimiz tez orada bog'lanishadi."
++        'order_success': "Rahmat! Arizangiz qabul qilindi, mutaxassislarimiz tez orada bog'lanishadi.",
++        'invalid_product': "Bu mahsulot topilmadi yoki hozir sotuvda emas. Katalogdan qaytadan tanlang.",
++        'app_error': "Arizani qayta yuborib ko‘ring. Muammo davom etsa, botdagi mahsulotlar bo‘limidan foydalaning."
+@@
+     'ru': {
+         'main_menu': "Главное меню",
++        'open_app': "🛍 Каталог",
+@@
+-        'order_success': "Спасибо! Ваша заявка принята, наши специалисты свяжутся с вами в ближайшее время."
++        'order_success': "Спасибо! Заявка принята, наши специалисты свяжутся с вами в ближайшее время.",
++        'invalid_product': "Товар не найден или сейчас недоступен. Выберите его ещё раз в каталоге.",
++        'app_error': "Попробуйте отправить заявку ещё раз. Если проблема повторится, откройте раздел продукции в боте."
+@@
+ def get_main_keyboard(lang):
+     t = TEXTS[lang]
+-    return ReplyKeyboardMarkup(resize_keyboard=True, row_width=2).add(t['products'], t['contact'], t['lang'])
++    keyboard = ReplyKeyboardMarkup(resize_keyboard=True, row_width=2).add(t['products'], t['contact'], t['lang'])
++    keyboard.add(KeyboardButton(text=t['open_app'], web_app=WebAppInfo(url=WEBAPP_URL)))
++    return keyboard
+@@
+-# 2. ASOSIY MENYU (FAQAT ARIZA JARAYONIDA BO'LMAGANDA ISHLAYDI)
++# 2. MINI APP'DAN KELGAN MAHSULOT TANLOVI
++@dp.message_handler(content_types=['web_app_data'])
++async def handle_web_app_data(message: types.Message, state: FSMContext):
++    lang = get_lang(message.from_user.id) or 'uz'
++    try:
++        app_data = json.loads(message.web_app_data.data)
++        if not isinstance(app_data, dict) or app_data.get('action') != 'order':
++            return
++
++        product_id = str(app_data.get('product_id', '')).strip()
++        if not product_id or len(product_id) > 80:
++            await message.answer(TEXTS[lang]['invalid_product'])
++            return
++
++        response = requests.get(API_URL, timeout=10)
++        response.raise_for_status()
++        products = response.json()
++        product = next(
++            (item for item in products if str(item.get('id')) == product_id and item.get('isActive') is True),
++            None,
++        )
++        if not product:
++            await message.answer(TEXTS[lang]['invalid_product'])
++            return
++
++        product_name = product.get(f"title{lang.capitalize()}") or product.get('titleRu') or 'Mahsulot'
++        await state.update_data(product_name=product_name)
++        await OrderState.waiting_for_phone.set()
++        await message.answer(TEXTS[lang]['ask_phone'], reply_markup=get_phone_keyboard(lang))
++    except Exception:
++        logging.exception("Mini App arizasini qabul qilishda xato")
++        await message.answer(TEXTS[lang]['app_error'])
++
++# 3. ASOSIY MENYU (FAQAT ARIZA JARAYONIDA BO'LMAGANDA ISHLAYDI)

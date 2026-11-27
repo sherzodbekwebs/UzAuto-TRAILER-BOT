@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1622">
+  <meta name="description" content="UzAuto TRAILER mahsulotlari katalogi">
+  <title>UzAuto TRAILER | Katalog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css?v=7">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script defer src="app.js?v=5"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="UzAuto TRAILER">
+        <span class="brand-mark">UAT</span>
+        <span class="brand-name">UzAuto<span>TRAILER</span></span>
+      </a>
+      <button class="language-button" id="languageButton" type="button" aria-label="Tilni almashtirish">UZ <span>⌄</span></button>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow" id="eyebrow">Rasmiy katalog</span>
+          <h1 id="headline">Bizning mahsulotlar</h1>
+          <p id="subheadline">Sizga mos texnikani tanlang va mutaxassislarimizga ariza yuboring.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-circle"></div>
+          <div class="art-trailer"><span></span><i></i><i></i></div>
+        </div>
+      </section>
+
+      <section class="catalog-section" aria-labelledby="catalogTitle">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow" id="catalogEyebrow">UzAuto TRAILER</span>
+            <h2 id="catalogTitle">Katalog</h2>
+          </div>
+          <span class="product-count" id="productCount"></span>
+        </div>
+
+        <label class="search-box">
+          <span aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" autocomplete="off" placeholder="Mahsulotni qidiring" aria-label="Mahsulotni qidiring">
+          <button id="clearSearch" type="button" aria-label="Qidiruvni tozalash" hidden>×</button>
+        </label>
+
+        <div class="category-list" id="categoryList" aria-label="Kategoriyalar"></div>
+        <div class="status-message" id="statusMessage" role="status" aria-live="polite"></div>
+        <div class="product-grid" id="productGrid"></div>
+      </section>
+
+      <section class="contact-card">
+        <div class="contact-icon" aria-hidden="true">☎</div>
+        <div class="contact-copy">
+          <span class="eyebrow" id="contactEyebrow">Savollaringiz bormi?</span>
+          <h2 id="contactTitle">Biz bilan bog‘laning</h2>
+          <p id="contactText">Mutaxassislarimiz sizga yordam berishga tayyor.</p>
+        </div>
+        <a class="contact-link" href="tel:+998712023223" id="contactLink">Qo‘ng‘iroq <span aria-hidden="true">↗</span></a>
+      </section>
+    </main>
+
+  <footer class="footer-note" id="footerNote">UzAuto TRAILER · Rasmiy mahsulotlar katalogi</footer>
+  </div>
+
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden>
+    <section class="product-sheet" id="productSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <button class="sheet-close" id="sheetClose" type="button" aria-label="Yopish">×</button>
+      <div id="sheetContent"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
