@@ -1,6 +1,6 @@
 (() => {
-  const API_PATH = "api/products";
   const API_ORIGIN = "https://api.uzautotrailer.uz";
+  const API_PATH = `${API_ORIGIN}/products`;
   const telegram = window.Telegram && window.Telegram.WebApp;
 
   const words = {
